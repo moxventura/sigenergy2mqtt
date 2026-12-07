@@ -85,7 +85,6 @@ class TestPlantReadWrite:
     @pytest.mark.parametrize(
         "sensor_cls",
         [
-            ActivePowerFixedAdjustmentTargetValue,
             ReactivePowerFixedAdjustmentTargetValue,
             ActivePowerPercentageAdjustmentTargetValue,
             QSAdjustmentTargetValue,
@@ -107,20 +106,41 @@ class TestPlantReadWrite:
         assert "comment" in attrs
         assert "PCS Remote Control Mode" in attrs["comment"]
         
-        # Raw 0 is PCS remote control: the write is allowed and not warned about
+        # Test value_is_valid failure path (lines 99-100, 147-148, 194-195, 241-242)
+        remote_ems_mode.latest_raw_state = 0
+        caplog.clear()
+        
+        result = await sensor.value_is_valid(MagicMock(), 50)
+        assert result is False
+        assert "is not in PCS Remote Control Mode" in caplog.text
+        
+        # Test value_is_valid success path
+        remote_ems_mode.latest_raw_state = 1
+        with patch("sigenergy2mqtt.sensors.base.NumericSensor.value_is_valid", return_value=True):
+            result = await sensor.value_is_valid(MagicMock(), 50)
+            assert result is True
+
+    async def test_active_power_fixed_adjustment_allows_writes_in_pcs_remote_control_mode(self, mock_config, caplog):
+        # Raw 0 is PCS remote control. The guard used to refuse exactly there; now it allows the write, and warns in any other mode.
+        availability = MagicMock(spec=AvailabilityMixin)
+        availability.get.return_value = "test_device/state"
+        availability.publish_raw = False
+        remote_ems_mode = MagicMock(spec=RemoteEMSControlMode)
+        remote_ems_mode.name = "Remote EMS Mode"
+        remote_ems_mode.is_pcs_remote_control_mode_topic = "test_device/is_pcs_remote_control_mode"
+        sensor = ActivePowerFixedAdjustmentTargetValue(plant_index=0, remote_ems=availability, remote_ems_mode=remote_ems_mode)
+        sensor.configure_mqtt_topics("test_device")
+
         remote_ems_mode.latest_raw_state = 0
         caplog.clear()
         with patch("sigenergy2mqtt.sensors.base.NumericSensor.value_is_valid", return_value=True):
-            result = await sensor.value_is_valid(MagicMock(), 50)
-        assert result is True
+            assert await sensor.value_is_valid(MagicMock(), 50) is True
         assert "is not in PCS Remote Control Mode" not in caplog.text
 
-        # Any other mode (1 = Standby): the write is still allowed, with a warning that it takes effect only in PCS mode
         remote_ems_mode.latest_raw_state = 1
         caplog.clear()
         with patch("sigenergy2mqtt.sensors.base.NumericSensor.value_is_valid", return_value=True):
-            result = await sensor.value_is_valid(MagicMock(), 50)
-        assert result is True
+            assert await sensor.value_is_valid(MagicMock(), 50) is True
         assert "is not in PCS Remote Control Mode" in caplog.text
 
     def test_max_charging_limit_configure_topics_without_remote_ems_mode(self, mock_config):
