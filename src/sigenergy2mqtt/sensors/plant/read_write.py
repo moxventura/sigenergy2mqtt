@@ -106,9 +106,10 @@ class ActivePowerFixedAdjustmentTargetValue(NumericSensor, HybridInverter, PVInv
         return attributes
 
     async def value_is_valid(self, transport: Any, raw_value: float | str) -> bool:
-        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state == 0:
-            logger.error(f"{self.log_identity} Failed to write value '{raw_value}': {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode")
-            return False
+        # Raw 0 of Remote EMS Control Mode is PCS remote control. The Modbus protocol does not restrict writing this register to
+        # any mode, so only warn when the plant is in another mode (the value takes effect in PCS remote control mode).
+        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state not in (None, 0):
+            logger.warning(f"{self.log_identity} Writing value '{raw_value}' while {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode: it takes effect only in that mode")
         return await super().value_is_valid(transport, raw_value)
 
 
@@ -155,9 +156,10 @@ class ReactivePowerFixedAdjustmentTargetValue(NumericSensor, HybridInverter, PVI
         return attributes
 
     async def value_is_valid(self, transport: Any, raw_value: float | str) -> bool:
-        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state == 0:
-            logger.error(f"{self.log_identity} Failed to write value '{raw_value}': {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode")
-            return False
+        # Raw 0 of Remote EMS Control Mode is PCS remote control. The Modbus protocol does not restrict writing this register to
+        # any mode, so only warn when the plant is in another mode (the value takes effect in PCS remote control mode).
+        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state not in (None, 0):
+            logger.warning(f"{self.log_identity} Writing value '{raw_value}' while {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode: it takes effect only in that mode")
         return await super().value_is_valid(transport, raw_value)
 
 
@@ -203,9 +205,10 @@ class ActivePowerPercentageAdjustmentTargetValue(NumericSensor, HybridInverter, 
         return attributes
 
     async def value_is_valid(self, transport: Any, raw_value: float | str) -> bool:
-        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state == 0:
-            logger.error(f"{self.log_identity} Failed to write value '{raw_value}': {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode")
-            return False
+        # Raw 0 of Remote EMS Control Mode is PCS remote control. The Modbus protocol does not restrict writing this register to
+        # any mode, so only warn when the plant is in another mode (the value takes effect in PCS remote control mode).
+        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state not in (None, 0):
+            logger.warning(f"{self.log_identity} Writing value '{raw_value}' while {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode: it takes effect only in that mode")
         return await super().value_is_valid(transport, raw_value)
 
 
@@ -251,9 +254,10 @@ class QSAdjustmentTargetValue(NumericSensor, HybridInverter, PVInverter):
         return attributes
 
     async def value_is_valid(self, transport: Any, raw_value: float | str) -> bool:
-        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state == 0:
-            logger.error(f"{self.log_identity} Failed to write value '{raw_value}': {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode")
-            return False
+        # Raw 0 of Remote EMS Control Mode is PCS remote control. The Modbus protocol does not restrict writing this register to
+        # any mode, so only warn when the plant is in another mode (the value takes effect in PCS remote control mode).
+        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state not in (None, 0):
+            logger.warning(f"{self.log_identity} Writing value '{raw_value}' while {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode: it takes effect only in that mode")
         return await super().value_is_valid(transport, raw_value)
 
 
@@ -300,9 +304,10 @@ class PowerFactorAdjustmentTargetValue(NumericSensor, HybridInverter, PVInverter
         return attributes
 
     async def value_is_valid(self, transport: Any, raw_value: float | str) -> bool:
-        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state == 0:
-            logger.error(f"{self.log_identity} Failed to write value '{raw_value}': {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode")
-            return False
+        # Raw 0 of Remote EMS Control Mode is PCS remote control. The Modbus protocol does not restrict writing this register to
+        # any mode, so only warn when the plant is in another mode (the value takes effect in PCS remote control mode).
+        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state not in (None, 0):
+            logger.warning(f"{self.log_identity} Writing value '{raw_value}' while {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode: it takes effect only in that mode")
         return await super().value_is_valid(transport, raw_value)
 
 
@@ -356,9 +361,10 @@ class PhaseActivePowerFixedAdjustmentTargetValue(ThreePhaseAdjustmentTargetValue
         return attributes
 
     async def value_is_valid(self, transport: Any, raw_value: float | str) -> bool:
-        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state == 0:
-            logger.error(f"{self.log_identity} Failed to write value '{raw_value}': {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode")
-            return False
+        # Raw 0 of Remote EMS Control Mode is PCS remote control. The Modbus protocol does not restrict writing this register to
+        # any mode, so only warn when the plant is in another mode (the value takes effect in PCS remote control mode).
+        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state not in (None, 0):
+            logger.warning(f"{self.log_identity} Writing value '{raw_value}' while {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode: it takes effect only in that mode")
         return await super().value_is_valid(transport, raw_value)
 
 
@@ -412,9 +418,10 @@ class PhaseReactivePowerFixedAdjustmentTargetValue(ThreePhaseAdjustmentTargetVal
         return attributes
 
     async def value_is_valid(self, transport: Any, raw_value: float | str) -> bool:
-        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state == 0:
-            logger.error(f"{self.log_identity} Failed to write value '{raw_value}': {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode")
-            return False
+        # Raw 0 of Remote EMS Control Mode is PCS remote control. The Modbus protocol does not restrict writing this register to
+        # any mode, so only warn when the plant is in another mode (the value takes effect in PCS remote control mode).
+        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state not in (None, 0):
+            logger.warning(f"{self.log_identity} Writing value '{raw_value}' while {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode: it takes effect only in that mode")
         return await super().value_is_valid(transport, raw_value)
 
 
@@ -469,9 +476,10 @@ class PhaseActivePowerPercentageAdjustmentTargetValue(ThreePhaseAdjustmentTarget
         return attributes
 
     async def value_is_valid(self, transport: Any, raw_value: float | str) -> bool:
-        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state == 0:
-            logger.error(f"{self.log_identity} Failed to write value '{raw_value}': {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode")
-            return False
+        # Raw 0 of Remote EMS Control Mode is PCS remote control. The Modbus protocol does not restrict writing this register to
+        # any mode, so only warn when the plant is in another mode (the value takes effect in PCS remote control mode).
+        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state not in (None, 0):
+            logger.warning(f"{self.log_identity} Writing value '{raw_value}' while {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode: it takes effect only in that mode")
         return await super().value_is_valid(transport, raw_value)
 
 
@@ -526,9 +534,10 @@ class PhaseQSAdjustmentTargetValue(ThreePhaseAdjustmentTargetValue, HybridInvert
         return attributes
 
     async def value_is_valid(self, transport: Any, raw_value: float | str) -> bool:
-        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state == 0:
-            logger.error(f"{self.log_identity} Failed to write value '{raw_value}': {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode")
-            return False
+        # Raw 0 of Remote EMS Control Mode is PCS remote control. The Modbus protocol does not restrict writing this register to
+        # any mode, so only warn when the plant is in another mode (the value takes effect in PCS remote control mode).
+        if self._remote_ems_mode is not None and self._remote_ems_mode.latest_raw_state not in (None, 0):
+            logger.warning(f"{self.log_identity} Writing value '{raw_value}' while {self._remote_ems_mode.log_identity} is not in PCS Remote Control Mode: it takes effect only in that mode")
         return await super().value_is_valid(transport, raw_value)
 
 

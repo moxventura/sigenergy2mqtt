@@ -107,19 +107,21 @@ class TestPlantReadWrite:
         assert "comment" in attrs
         assert "PCS Remote Control Mode" in attrs["comment"]
         
-        # Test value_is_valid failure path (lines 99-100, 147-148, 194-195, 241-242)
+        # Raw 0 is PCS remote control: the write is allowed and not warned about
         remote_ems_mode.latest_raw_state = 0
         caplog.clear()
-        
-        result = await sensor.value_is_valid(MagicMock(), 50)
-        assert result is False
-        assert "is not in PCS Remote Control Mode" in caplog.text
-        
-        # Test value_is_valid success path
-        remote_ems_mode.latest_raw_state = 1
         with patch("sigenergy2mqtt.sensors.base.NumericSensor.value_is_valid", return_value=True):
             result = await sensor.value_is_valid(MagicMock(), 50)
-            assert result is True
+        assert result is True
+        assert "is not in PCS Remote Control Mode" not in caplog.text
+
+        # Any other mode (1 = Standby): the write is still allowed, with a warning that it takes effect only in PCS mode
+        remote_ems_mode.latest_raw_state = 1
+        caplog.clear()
+        with patch("sigenergy2mqtt.sensors.base.NumericSensor.value_is_valid", return_value=True):
+            result = await sensor.value_is_valid(MagicMock(), 50)
+        assert result is True
+        assert "is not in PCS Remote Control Mode" in caplog.text
 
     def test_max_charging_limit_configure_topics_without_remote_ems_mode(self, mock_config):
         mock_config.ems_mode_check = True
